@@ -1,0 +1,476 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Place an Order</title>
+  <style>
+    :root{
+      --bg:#0f172a;        /* slate-900 */
+      --card:#111827;      /* gray-900 */
+      --muted:#94a3b8;     /* slate-400 */
+      --text:#e5e7eb;      /* gray-200 */
+      --accent:#22c55e;    /* green-500 */
+      --accent-600:#16a34a;/* green-600 */
+      --danger:#ef4444;    /* red-500 */
+      --warning:#f59e0b;   /* amber-500 */
+      --border:#1f2937;    /* gray-800 */
+    }/* Global resets */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,\"Helvetica Neue\",Arial; 
+  background:linear-gradient(180deg,#0b1224 0%, #0f172a 100%);
+  color:var(--text);
+}
+
+.container{max-width:1200px;margin-inline:auto;padding:20px}
+
+header{
+  display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:20px
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;background:radial-gradient(circle at 30% 30%, #22c55e, #16a34a 60%, #065f46);display:grid;place-items:center;box-shadow:0 10px 30px rgba(34,197,94,.3)}
+.logo span{font-weight:800}
+.title h1{margin:0;font-size:clamp(18px,4vw,26px)}
+.title p{margin:2px 0 0;color:var(--muted);font-size:14px}
+
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+@media (max-width: 980px){.grid{grid-template-columns:1fr}}
+
+.card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid var(--border);backdrop-filter:blur(6px);border-radius:18px;box-shadow:0 6px 30px rgba(0,0,0,.25)}
+.card-header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-header h2{margin:0;font-size:18px}
+.card-body{padding:16px 18px}
+
+/* Product list */
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width: 1100px){.products{grid-template-columns:repeat(2,1fr)}}
+@media (max-width: 640px){.products{grid-template-columns:1fr}}
+.product{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.product .media{height:140px;background:#0b1224;display:grid;place-items:center;font-size:52px}
+.product .info{padding:12px 14px;display:grid;gap:8px}
+.product .name{font-weight:700}
+.product .meta{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px}
+.product .actions{display:flex;gap:8px;margin-top:6px}
+
+/* Buttons */
+.btn{appearance:none;border:none;border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer;transition:.15s transform ease, .15s background-color ease, .15s border-color ease;display:inline-flex;gap:8px;align-items:center}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:#052e16}
+.btn-primary:hover{background:var(--accent-600)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.05)}
+.btn-danger{background:var(--danger);color:#fff}
+
+/* Cart */
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--muted);font-weight:600}
+.qty-control{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden;vertical-align:middle}
+.qty-control button{background:transparent;color:var(--text);border:none;padding:6px 10px;cursor:pointer}
+.qty-control input{width:44px;text-align:center;background:transparent;color:var(--text);border:none;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+
+.totals{display:grid;gap:8px}
+.totals .row{display:flex;justify-content:space-between}
+.totals .grand{font-size:18px;font-weight:800}
+
+.inline{display:flex;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.hint{font-size:12px;color:var(--muted)}
+.pill{padding:4px 8px;border:1px dashed var(--border);border-radius:999px;font-size:12px;color:var(--muted)}
+
+/* Checkout */
+form{display:grid;gap:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:700px){.grid-2{grid-template-columns:1fr}}
+label{font-size:14px;color:var(--muted);display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;color:var(--text);outline:none}
+textarea{min-height:80px}
+.divider{height:1px;background:var(--border);margin:8px 0}
+
+/* Toast */
+.toast{position:fixed;inset:auto 16px 16px auto;display:none;align-items:center;gap:10px;background:rgba(15,23,42,.92);border:1px solid var(--border);padding:10px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:40}
+
+/* Modal */
+dialog{border:none;border-radius:18px;padding:0;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));color:var(--text);box-shadow:0 30px 120px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.modal-header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-body{padding:18px}
+.code{background:#0b1224;border:1px solid var(--border);padding:10px 12px;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,\"Liberation Mono\",monospace}
+
+.footer-note{margin-top:16px;font-size:12px;color:var(--muted);text-align:center}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo"><span>🛒</span></div>
+        <div class="title">
+          <h1>Place an Order</h1>
+          <p>Special Bites,A great meal.</p>
+        </div>
+      </div>
+      <div class="inline">
+        <span class="pill">VAT 7.5%</span>
+        <span class="pill">Currency: NGN (₦)</span>
+      </div>
+    </header><div class="grid">
+  <!-- PRODUCTS -->
+  <section class="card" aria-labelledby="products-heading">
+    <div class="card-header">
+      <h2 id="products-heading">Products</h2>
+      <div class="hint">Click Add to add items to cart</div>
+    </div>
+    <div class="card-body">
+      <div id="products" class="products" role="list"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="cart-heading">
+    <div class="card-header">
+      <h2 id="cart-heading">Your Cart & Checkout</h2>
+      <button id="clearCart" class="btn btn-ghost" type="button">Clear Cart</button>
+    </div>
+    <div class="card-body">
+      <div style="overflow:auto">
+        <table aria-describedby="cart-heading">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Price</th>
+              <th>Qty</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="inline" style="align-items:center;justify-content:space-between">
+        <div class="inline">
+          <input id="coupon" placeholder="Coupon code (e.g. WELCOME10)" aria-label="Coupon code" />
+          <button id="applyCoupon" class="btn btn-ghost" type="button">Apply</button>
+        </div>
+        <div class="inline">
+          <label for="shipping" class="muted">Shipping</label>
+          <select id="shipping" aria-label="Shipping method">
+            <option value="standard">Standard (₦1,500)</option>
+            <option value="express">Express (₦3,500)</option>
+            <option value="pickup">Store Pickup (Free)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="totals" style="margin-top:12px">
+        <div class="row"><span>Items Total</span><strong id="itemsTotal">₦0</strong></div>
+        <div class="row"><span>Discount</span><strong id="discountTotal">- ₦0</strong></div>
+        <div class="row"><span>Shipping</span><strong id="shippingTotal">₦0</strong></div>
+        <div class="row"><span>VAT (7.5%)</span><strong id="vatTotal">₦0</strong></div>
+        <div class="row grand"><span>Grand Total</span><strong id="grandTotal">₦0</strong></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <form id="checkoutForm" novalidate   action="https://formsubmit.co/temiloluwaoluwadamilare55@gmail.com" method="post">
+        <div class="grid-2">
+          <div>
+            <label for="name">Full Name</label>
+            <input id="name" name="name" placeholder="e.g. Adaeze Okafor" required />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" placeholder="you@example.com" required />
+          </div>
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" placeholder="0803 123 4567" required />
+          </div>
+          <div>
+            <label for="city">City</label>
+            <input id="city" name="city" placeholder="e.g. Lagos" required />
+          </div>
+        </div>
+        <div>
+          <label for="address">Delivery Address</label>
+          <textarea id="address" name="address" placeholder="Street, area, state" required></textarea>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="payment">Payment Method</label>
+            <select id="payment" name="payment" required>
+              <option value="">Select...</option>
+              <option>Card on Delivery</option>
+              <option>Bank Transfer</option>
+              <option>Cash on Delivery</option>
+            </select>
+          </div>
+          <div>
+            <label for="note">Order Note (optional)</label>
+            <input id="note" name="note" placeholder="Any delivery instructions?" />
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Place Order</button>
+      </form>
+
+      <p class="footer-note">© dammytech2025 my work</p>
+    </div>
+  </section>
+</div>
+
+  </div>   <dialog id="successModal" aria-labelledby="successTitle">
+    <div class="modal-header">
+      <h3 id="successTitle" style="margin:0">Order Placed ✅</h3>
+      <form method="dialog"><button class="btn btn-ghost" aria-label="Close">✖</button></form>
+    </div>
+    <div class="modal-body">
+      <p>Thank you! Your order has been received.</p>
+      <p>Order No: <span class="code" id="orderNo"></span></p>
+      <div class="divider"></div>
+      <div id="orderSummary"></div>
+      <div style="margin-top:14px" class="inline">
+        <form method="dialog"><button class="btn btn-ghost">Close</button></form>
+      </div>
+    </div>
+  </dialog>  <div id="toast" class="toast" role="status" aria-live="polite">🎉 <span id="toastMsg">Coupon applied</span></div>  <template id="product-template">
+    <article class="product" role="listitem">
+      <div class="media" data-emoji>🍔</div>
+      <div class="info">
+        <div class="name" data-name>Sample</div>
+        <div class="meta">
+          <span class="muted" data-desc>Short description</span>
+          <strong data-price>₦0</strong>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" data-minus>-</button>
+          <input type="number" min="1" value="1" data-qty aria-label="Quantity" />
+          <button class="btn btn-ghost" data-plus>+</button>
+          <button class="btn btn-primary" data-add>
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    </article>
+  </template>  <script>
+    // ====== UTILITIES ======
+    const fmt = new Intl.NumberFormat('en-NG',{style:'currency', currency:'NGN', maximumFractionDigits:0});
+    const $ = (s, root=document) => root.querySelector(s);
+    const $$= (s, root=document) => Array.from(root.querySelectorAll(s));
+
+    const VAT_RATE = 0.075; // 7.5%
+    const SHIPPING = { standard: 1500, express: 3500, pickup: 0 };
+
+    const PRODUCTS = [
+      {id:'JOL001', name:'Jollof Rice Bowl', price: 2500, emoji:'🍲', desc:'Served with chicken'},
+      {id:'BGR002', name:'Classic Beef Burger', price: 3500, emoji:'🍔', desc:'Cheese + fries'},
+      {id:'PZA003', name:'Pepperoni Pizza (8\")', price: 4800, emoji:'🍕', desc:'Thin crust'},
+      {id:'SND004', name:'Chicken Sandwich', price: 2200, emoji:'🥪', desc:'Toasted'},
+      {id:'SML005', name:'Small Chops Pack', price: 1800, emoji:'🥠', desc:'Party mix'},
+      {id:'DRK006', name:'Chapman (50cl)', price: 1000, emoji:'🥤', desc:'Refreshing'}
+    ];
+
+    const state = {
+      cart: JSON.parse(localStorage.getItem('cart')||'{}'),
+      coupon: null, // { code:'WELCOME10', type:'percent', value:10 }
+      shipping: 'standard'
+    };
+
+    function save(){ localStorage.setItem('cart', JSON.stringify(state.cart)); }
+
+    // ====== RENDER PRODUCTS ======
+    function renderProducts(){
+      const wrap = $('#products');
+      wrap.innerHTML = '';
+      const tpl = $('#product-template');
+      PRODUCTS.forEach(p => {
+        const node = tpl.content.cloneNode(true);
+        $('[data-emoji]', node).textContent = p.emoji;
+        $('[data-name]', node).textContent = p.name;
+        $('[data-desc]', node).textContent = p.desc;
+        $('[data-price]', node).textContent = fmt.format(p.price);
+        const qty = $('[data-qty]', node);
+        $('[data-minus]', node).addEventListener('click',()=>{ qty.stepDown(); });
+        $('[data-plus]', node).addEventListener('click',()=>{ qty.stepUp(); });
+        $('[data-add]', node).addEventListener('click',()=>{
+          const q = Math.max(1, parseInt(qty.value||'1',10));
+          state.cart[p.id] = (state.cart[p.id]||0) + q;
+          toast(`${p.name} ×${q} added`);
+          save();
+          renderCart();
+        });
+        wrap.appendChild(node);
+      })
+    }
+
+    // ====== CART LOGIC ======
+    function cartItems(){
+      return Object.entries(state.cart).map(([id,qty])=>{
+        const product = PRODUCTS.find(p=>p.id===id);
+        return { ...product, qty };
+      });
+    }
+
+    function renderCart(){
+      const body = $('#cartBody');
+      body.innerHTML = '';
+      const items = cartItems();
+      if(items.length===0){
+        body.innerHTML = `<tr><td colspan=5 class="muted">Your cart is empty. Add some items from the left.</td></tr>`;
+      } else {
+        items.forEach(item=>{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${item.emoji} ${item.name}</td>
+            <td>${fmt.format(item.price)}</td>
+            <td>
+              <div class="qty-control">
+                <button aria-label="Decrease">-</button>
+                <input type="number" min="1" value="${item.qty}" aria-label="Quantity" />
+                <button aria-label="Increase">+</button>
+              </div>
+            </td>
+            <td>${fmt.format(item.qty*item.price)}</td>
+            <td><button class="btn btn-danger">Remove</button></td>`;
+
+          const [minus, input, plus] = tr.querySelectorAll('.qty-control button, .qty-control input');
+          minus.addEventListener('click',()=>{ input.stepDown(); input.dispatchEvent(new Event('change')); });
+          plus.addEventListener('click',()=>{ input.stepUp(); input.dispatchEvent(new Event('change')); });
+          input.addEventListener('change',()=>{
+            const v = Math.max(1, parseInt(input.value||'1',10));
+            state.cart[item.id] = v; save(); renderCart();
+          });
+          tr.querySelector('.btn-danger').addEventListener('click',()=>{
+            delete state.cart[item.id]; save(); renderCart();
+          })
+
+          body.appendChild(tr);
+        })
+      }
+      updateTotals();
+    }
+
+    function sumItems(){
+      return cartItems().reduce((acc,i)=> acc + (i.price * i.qty), 0);
+    }
+
+    function discountAmount(itemsTotal){
+      if(!state.coupon) return 0;
+      if(state.coupon.type==='percent') return Math.round(itemsTotal * (state.coupon.value/100));
+      if(state.coupon.type==='flat') return state.coupon.value;
+      return 0;
+    }
+
+    function updateTotals(){
+      const itemsTotal = sumItems();
+      const discount = Math.min(discountAmount(itemsTotal), itemsTotal);
+      const ship = SHIPPING[state.shipping] || 0;
+      const taxable = Math.max(0, itemsTotal - discount) + ship;
+      const vat = Math.round(taxable * VAT_RATE);
+      const grand = taxable + vat;
+
+      $('#itemsTotal').textContent = fmt.format(itemsTotal);
+      $('#discountTotal').textContent = `- ${fmt.format(discount)}`;
+      $('#shippingTotal').textContent = fmt.format(ship);
+      $('#vatTotal').textContent = fmt.format(vat);
+      $('#grandTotal').textContent = fmt.format(grand);
+    }
+
+    // ====== COUPON & SHIPPING ======
+    $('#applyCoupon').addEventListener('click',()=>{
+      const code = ($('#coupon').value||'').trim().toUpperCase();
+      if(!code){ toast('Enter a coupon code'); return; }
+      if(code==='WELCOME10'){
+        state.coupon = { code, type:'percent', value:10 };
+        toast('10% discount applied');
+      } else if(code==='FREESHIP'){
+        state.coupon = { code, type:'flat', value: SHIPPING[state.shipping] };
+        toast('Free shipping applied');
+      } else {
+        state.coupon = null; toast('Invalid coupon', true);
+      }
+      updateTotals();
+    });
+
+    $('#shipping').addEventListener('change', e=>{
+      state.shipping = e.target.value; updateTotals();
+    });
+
+    $('#clearCart').addEventListener('click',()=>{
+      state.cart = {}; save(); renderCart();
+    })
+
+    // ====== TOAST ======
+    let toastTimer;
+    function toast(msg, danger=false){
+      const t = $('#toast');
+      $('#toastMsg').textContent = msg;
+      t.style.display = 'flex';
+      t.style.borderColor = danger ? 'var(--danger)' : 'var(--border)';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> t.style.display='none', 1800);
+    }
+
+    // ====== CHECKOUT SUBMIT ======
+    $('#checkoutForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      // simple validation
+      const form = e.currentTarget;
+      const requiredIds = ['name','email','phone','city','address','payment'];
+      for(const id of requiredIds){
+        const el = document.getElementById(id);
+        if(!el.value){ el.focus(); toast(`Please fill ${id}`, true); return; }
+      }
+      if(cartItems().length===0){ toast('Cart is empty', true); return; }
+
+      const order = {
+        number: `ORD-${Date.now().toString().slice(-6)}`,
+        items: cartItems(),
+        totals: {
+          items: sumItems(),
+          discount: discountAmount(sumItems()),
+          shipping: SHIPPING[state.shipping],
+          vat: Math.round((Math.max(0, sumItems() - discountAmount(sumItems())) + SHIPPING[state.shipping]) * VAT_RATE),
+        },
+        customer: Object.fromEntries(new FormData(form).entries()),
+        shippingMethod: state.shipping,
+        coupon: state.coupon?.code || null,
+        createdAt: new Date().toISOString()
+      };
+      const grand = order.totals.items - order.totals.discount + order.totals.shipping + order.totals.vat;
+
+    
+      $('#orderNo').textContent = order.number;
+      $('#orderSummary').innerHTML = `
+        <div class="totals" style="margin-top:6px">
+          <div class="row"><span>Items</span><strong>${fmt.format(order.totals.items)}</strong></div>
+          <div class="row"><span>Discount</span><strong>- ${fmt.format(order.totals.discount)}</strong></div>
+          <div class="row"><span>Shipping</span><strong>${fmt.format(order.totals.shipping)}</strong></div>
+          <div class="row"><span>VAT</span><strong>${fmt.format(order.totals.vat)}</strong></div>
+          <div class="row grand"><span>Grand Total</span><strong>${fmt.format(grand)}</strong></div>
+        </div>
+        <div class="divider"></div>
+        <div class="hint">A JSON copy of this order is available in the console.</div>`;
+
+  
+      const history = JSON.parse(localStorage.getItem('orders')||'[]');
+      history.push(order);
+      localStorage.setItem('orders', JSON.stringify(history));
+
+    
+      console.log('ORDER_PAYLOAD', order);
+
+     
+      state.cart = {}; save(); renderCart();
+
+   
+      $('#successModal').showModal();
+    });
+
+    renderProducts();
+    renderCart();
+  </script></body>
+</html>
